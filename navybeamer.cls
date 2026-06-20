@@ -1,7 +1,8 @@
 % navybeamer.cls — Navy Beamer presentation class
 %
-% Usage: \documentclass[dark]{navybeamer}   or
-%        \documentclass[light]{navybeamer}
+% Usage: \documentclass[dark]{navybeamer}    or
+%        \documentclass[light]{navybeamer}   or
+%        \documentclass[pastel]{navybeamer}
 %
 % Extra preamble command:
 %   \coursecode{SEL309}   — sets the course-code label in the headline
@@ -11,9 +12,12 @@
 
 % ---- palette option -------------------------------------------------------
 \newif\if@darkpalette
+\newif\if@pastelpalette
 \@darkpalettefalse
+\@pastelpalettefalse
 \DeclareOption{dark}{\@darkpalettetrue}
-\DeclareOption{light}{\@darkpalettefalse}
+\DeclareOption{light}{\@darkpalettefalse\@pastelpalettefalse}
+\DeclareOption{pastel}{\@pastelpalettetrue}
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{beamer}}
 \ProcessOptions\relax
 
@@ -65,6 +69,23 @@
   \setbeamercolor{section in toc}{fg=uspfg}
   \setbeamercolor{block body}{bg=uspnavysoft!70!uspbg,fg=uspfg}
   \setbeamercolor{caption name}{fg=uspmuted}
+\else\if@pastelpalette
+  \definecolor{uspbg}{HTML}{EDE6D8}       % darker warm cream background
+  \definecolor{uspfg}{HTML}{2C1A0E}       % dark brown text
+  \definecolor{uspnavy}{HTML}{3A6B52}     % dusty green accent
+  \definecolor{uspnavydeep}{HTML}{254D3A} % deep green for section band
+  \definecolor{uspnavysoft}{HTML}{CBE0D5} % powder green block tint
+  \definecolor{uspmuted}{HTML}{8A7260}    % warm brown-grey
+  \definecolor{usprule}{HTML}{DDD0C4}     % warm light rule
+  \definecolor{uspwarn}{HTML}{B83232}     % red warning
+  \colorlet{bandbg}{uspnavydeep}
+  \colorlet{topicfg}{uspfg}
+  \setbeamercolor{normal text}{fg=uspfg,bg=uspbg}
+  \setbeamercolor{background canvas}{bg=uspbg}
+  \setbeamercolor{frametitle}{fg=uspnavy,bg=uspbg}
+  \setbeamercolor{section in toc}{fg=uspfg}
+  \setbeamercolor{block body}{bg=uspnavysoft!40!uspbg,fg=uspfg}
+  \setbeamercolor{caption name}{fg=uspmuted}
 \else
   \definecolor{uspnavy}{HTML}{1A3A6C}
   \definecolor{uspnavysoft}{HTML}{E6EBF3}
@@ -76,7 +97,7 @@
   \setbeamercolor{frametitle}{fg=uspnavy}
   \setbeamercolor{section in toc}{fg=black}
   \setbeamercolor{block body}{bg=uspnavysoft!40,fg=black}
-\fi
+\fi\fi
 
 % shared colour assignments
 \setbeamercolor{structure}{fg=uspnavy}
