@@ -1,0 +1,440 @@
+% =====================================================================
+%  SEL309 - Electronic Circuits I
+%  Lecture 09 - Differential Amplifiers
+%  Author: Álvaro Augusto Volpato
+%  Department of Electrical and Computer Engineering
+%  São Carlos School of Engineering - University of São Paulo
+%
+%  Compile with: pdflatex (or lualatex / xelatex)
+% =====================================================================
+\documentclass[light]{navybeamer}
+
+\coursecode{SEL309}
+
+% ---------- title metadata ----------
+\title[Differential Amplifiers]{Differential Amplifiers}
+\subtitle{The BJT differential pair: large- and small-signal analysis,\\
+          common-mode rejection, and active loads}
+\author[\'A. A. Volpato]{\'Alvaro Augusto Volpato}
+\institute[USP-EESC]{Department of Electrical and Computer Engineering\\
+  S\~ao Carlos School of Engineering\\
+  University of S\~ao Paulo}
+\date{1\textsuperscript{st} semester 2026 \,\textbar\, 9 May 2026}
+\titlegraphic{%
+  % Replace with your university logo, e.g. \includegraphics[height=2cm]{usp-logo.pdf}
+  \fbox{\parbox[c][2cm][c]{2cm}{\centering\footnotesize\textcolor{uspmuted}{University\\ logo}}}%
+}
+
+% =====================================================================
+\begin{document}
+
+% ---------- 1. TITLE ----------
+{\setbeamertemplate{headline}{}\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \vspace{0.3em}
+  {\footnotesize\textcolor{uspmuted}{%
+    \textbf{University of S\~ao Paulo}\\
+    Department of Electrical and Computer Engineering\\
+    S\~ao Carlos School of Engineering}}
+  \hfill\inserttitlegraphic
+  \vfill
+  {\footnotesize\textcolor{uspnavy}{\textbf{SEL309 \,\textbullet\, Electronic Circuits I \,\textbullet\, Lecture 09}}}\\[0.4em]
+  {\Huge\bfseries\inserttitle}\\[0.5em]
+  {\color{uspnavy}\rule{4em}{1.5pt}}\\[0.6em]
+  {\large\itshape\textcolor{uspmuted}{\insertsubtitle}}
+  \vfill
+  \begin{tabular}{@{}p{0.32\linewidth}p{0.32\linewidth}p{0.30\linewidth}@{}}
+    \scriptsize\textcolor{uspmuted}{\textsc{Lecturer}} &
+    \scriptsize\textcolor{uspmuted}{\textsc{Term}} &
+    \scriptsize\textcolor{uspmuted}{\textsc{Date}} \\[0.2em]
+    \insertauthor &
+    1\textsuperscript{st} semester 2026 &
+    9 May 2026 \\
+  \end{tabular}
+\end{frame}}
+
+% ---------- 2. OUTLINE ----------
+\begin{frame}{Outline}
+  \framesubtitle{Today's plan and where each idea sits in the course.}
+  \tableofcontents
+\end{frame}
+
+% =====================================================================
+\section{Introduction \& motivation}
+% =====================================================================
+
+\sectiondivider{01}{Introduction \&\\ motivation}{What we will cover}{%
+  \ditem{Why a differential input stage at all}
+  \ditem{Single-ended vs.\ differential signalling}
+  \ditem{Performance figures we want to optimise}}
+
+\begin{frame}{Why a differential stage?}
+  \framesubtitle{The diff pair is the universal input stage of every modern op-amp and analog IC.}
+  \begin{columns}[T]
+    \begin{column}{0.58\linewidth}
+      \begin{itemize}
+        \item \textbf{Subtracts} two inputs --- amplifies only the \emph{difference} $\vd=v_1-v_2$.
+        \item \textbf{Rejects} the common-mode component $\vcm=\tfrac{1}{2}(v_1+v_2)$: power-supply hum, thermal drift, ground bounce.
+        \item \textbf{DC-coupled} by design --- no coupling capacitors, no low-frequency cutoff.
+        \item \textbf{Symmetric biasing} cancels $\vbe$ temperature drift to first order.
+        \item Tolerates a wide \textbf{input common-mode range} without re-biasing.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\linewidth}
+      \begin{tightblock}{Figures of merit}
+        \begin{tabular}{@{}lr@{}}
+          Differential gain & $A_d$\\\midrule
+          Common-mode gain & $A_{cm}$\\\midrule
+          CMRR & $|A_d/A_{cm}|$\\\midrule
+          Input offset & $V_{OS}$\\\midrule
+          Input bias / offset current & $I_B,\ I_{OS}$\\
+        \end{tabular}
+      \end{tightblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{The BJT differential pair}
+% =====================================================================
+
+\sectiondivider{02}{The BJT\\ differential pair}{Topics}{%
+  \ditem{Topology and biasing}
+  \ditem{Large-signal transfer characteristic}
+  \ditem{Linear range and overdrive}}
+
+\begin{frame}{Topology \& biasing}
+  \begin{columns}[T]
+    \begin{column}{0.45\linewidth}
+      \begin{itemize}\small
+        \item Two matched BJTs $Q_1, Q_2$ --- emitters tied at node $E$.
+        \item Tail current source $\IEE$ enforces $I_{E1}+I_{E2}=\IEE$.
+        \item Symmetric collector resistors $\RC$ to $V_{CC}$.
+        \item Inputs at the bases, $v_1, v_2$.
+        \item Output: $v_o = v_{c2}-v_{c1}$.
+      \end{itemize}
+      \begin{tightblock}{Standing point}
+        With $v_1=v_2$ and perfect matching, the tail splits evenly:
+        $I_{C1}=I_{C2}=\alpha\IEE/2$, $V_E=\vcm-\vbe$.
+      \end{tightblock}
+    \end{column}
+    \begin{column}{0.55\linewidth}
+      \centering
+      \begin{circuitikz}[american,scale=0.78,transform shape]
+        % rails
+        \draw (-3,5) node[above]{$+V_{CC}$} -- (3,5);
+        % collector resistors
+        \draw (-2,5) to[R=$\RC$,*-] (-2,3);
+        \draw ( 2,5) to[R=$\RC$,*-] ( 2,3);
+        % output nodes
+        \node[circ] at (-2,3) {}; \node[left]  at (-2.1,3.1) {$v_{c1}$};
+        \node[circ] at ( 2,3) {}; \node[right] at ( 2.1,3.1) {$v_{c2}$};
+        % BJTs
+        \draw (-2,3) -- (-2,2) node[npn,anchor=collector](Q1){};
+        \draw ( 2,3) -- ( 2,2) node[npn,anchor=collector,xscale=-1](Q2){};
+        \node[right] at (Q1.east) {$Q_1$};
+        \node[left]  at (Q2.west) {$Q_2$};
+        \draw (Q1.base) -- ++(-1.2,0) node[circ]{} node[left]{$v_1$};
+        \draw (Q2.base) -- ++( 1.2,0) node[circ]{} node[right]{$v_2$};
+        % emitters tied
+        \draw (Q1.emitter) -- ++(0,-0.4) -| (0,-1.1);
+        \draw (Q2.emitter) -- ++(0,-0.4) -| (0,-1.1);
+        \node[circ] at (0,-1.1){}; \node[right] at (0.1,-1.0) {$E$};
+        % tail
+        \draw (0,-1.1) to[I,l_=$\IEE$] (0,-3) node[ground]{};
+      \end{circuitikz}\par
+      \scriptsize\textcolor{uspmuted}{Fig.\ 2.1 --- BJT differential pair with current-source biasing.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Large-signal transfer characteristic}
+  \framesubtitle{From the Ebers--Moll exponential to a closed-form $\tanh$.}
+  \begin{columns}[T]
+    \begin{column}{0.46\linewidth}
+      \small Assuming forward-active operation,
+      \[ i_C = I_S\, e^{\vbe/\vt}.\]
+      Apply KVL around the base--emitter loop:
+      \[ v_1-v_2 = V_{BE1}-V_{BE2},\]
+      and the tail constraint $i_{C1}+i_{C2}=\alpha\IEE$. Solving,
+    \end{column}
+    \begin{column}{0.50\linewidth}
+      \begin{tightblock}{Result}
+        \[ i_{C1} = \frac{\alpha\IEE}{1+e^{-\vd/\vt}},\quad
+           i_{C2} = \frac{\alpha\IEE}{1+e^{+\vd/\vt}}\]
+        \[ \boxed{\,i_{C1}-i_{C2} = \alpha\IEE\,\tanh\!\left(\frac{\vd}{2\vt}\right)\,}\]
+      \end{tightblock}
+      \scriptsize\textcolor{uspmuted}{Linear region: $|\vd|\lesssim\vt\approx\SI{26}{\milli\volt}$ at room temperature.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Reading the transfer curve}
+  \begin{columns}[T]
+    \begin{column}{0.45\linewidth}
+      \begin{itemize}\small
+        \item Currents redistribute smoothly between $0$ and $\alpha\IEE$.
+        \item For $|\vd|\gtrsim 4\vt$ ($\approx\SI{100}{\milli\volt}$) the pair is essentially \emph{switched}.
+        \item Slope at the origin sets the small-signal transconductance:
+      \end{itemize}
+      \[ G_m = \left.\frac{\partial(i_{C1}-i_{C2})}{\partial \vd}\right|_{0}
+            = \frac{\alpha\IEE}{2\vt}\]
+      \scriptsize\textcolor{uspmuted}{$G_m$ is set entirely by the bias current.}
+    \end{column}
+    \begin{column}{0.52\linewidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]
+        \draw[->,thick] (-3.6,0) -- (3.6,0) node[right]{$\vd$};
+        \draw[->,thick] (0,-0.2) -- (0,3.4) node[above]{$i_C$};
+        \draw[uspnavysoft,fill=uspnavysoft] (-0.4,0) rectangle (0.4,3.2);
+        \node[uspmuted,below,font=\scriptsize] at (0,-0.05) {linear};
+        % iC1 (logistic up)
+        \draw[uspnavy,thick,smooth,samples=80,domain=-3.4:3.4]
+          plot (\x, {3*1/(1+exp(-\x*1.5))});
+        \node[uspnavy,font=\small] at (3.0,3.05) {$i_{C1}$};
+        % iC2 (mirror)
+        \draw[black,thick,dashed,smooth,samples=80,domain=-3.4:3.4]
+          plot (\x, {3*1/(1+exp( \x*1.5))});
+        \node[font=\small] at (-3.0,3.05) {$i_{C2}$};
+        % ticks
+        \foreach \x/\lab in {-2/-2\vt,2/+2\vt}
+          \draw (\x,0.05) -- (\x,-0.05) node[below,font=\scriptsize]{$\lab$};
+        \draw (0.05,3) -- (-0.05,3) node[left,font=\scriptsize]{$\alpha\IEE$};
+      \end{tikzpicture}\par
+      \scriptsize\textcolor{uspmuted}{Fig.\ 2.2 --- Collector currents vs.\ differential input.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Small-signal analysis}
+% =====================================================================
+
+\sectiondivider{03}{Small-signal\\ analysis}{Topics}{%
+  \ditem{The half-circuit principle}
+  \ditem{Differential and common modes}
+  \ditem{CMRR}}
+
+\begin{frame}{Differential-mode half circuit}
+  \begin{columns}[T]
+    \begin{column}{0.50\linewidth}
+      \small For a purely differential input $v_1=+\vd/2$, $v_2=-\vd/2$, symmetry forces $v_E=0$ --- node $E$ is an \textbf{AC ground}. Each side reduces to a CE stage with no emitter degeneration:
+      \[ A_d = \frac{v_o}{\vd} = -g_m\RC,\]
+      with $g_m=I_C/\vt$ at $I_C=\alpha\IEE/2$.
+      \begin{tightblock}{Input resistance}
+        Differential: $R_{id}=2r_\pi$.
+      \end{tightblock}
+    \end{column}
+    \begin{column}{0.46\linewidth}
+      \centering
+      \begin{circuitikz}[american,scale=0.78,transform shape]
+        \draw (-2,5) node[above]{$+V_{CC}$} -- (2,5);
+        \draw (0,5) to[R=$\RC$,*-] (0,3);
+        \node[circ] at (0,3){}; \node[right] at (0.1,3.1) {$v_o$};
+        \draw (0,3) -- (0,2) node[npn,anchor=collector](Q){};
+        \node[right] at (Q.east) {$Q_1$};
+        \draw (Q.base) -- ++(-1.4,0) node[circ]{} node[left]{$\vd/2$};
+        \draw (Q.emitter) -- ++(0,-0.6) node[ground]{};
+        \node[uspmuted,font=\scriptsize] at (0.9,-0.6) {AC gnd};
+      \end{circuitikz}\par
+      \scriptsize\textcolor{uspmuted}{Fig.\ 3.1 --- Differential-mode half circuit.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Common-mode half circuit}
+  \begin{columns}[T]
+    \begin{column}{0.50\linewidth}
+      \small For $v_1=v_2=\vcm$ both emitters move together. The tail's output resistance $\REE$ appears \textbf{doubled} at each half:
+      \[ A_{cm} = -\frac{\RC}{2\REE+1/g_m}\;\approx\;-\frac{\RC}{2\REE}.\]
+      An ideal source ($\REE\!\to\!\infty$) gives $A_{cm}\!\to\!0$.
+      \begin{block}{\color{uspwarn}Why a current source?}
+        A plain emitter resistor gives a small $\REE$ and ruins the CMRR. Real designs use a current mirror or cascoded source.
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\linewidth}
+      \centering
+      \begin{circuitikz}[american,scale=0.78,transform shape]
+        \draw (-2,5) node[above]{$+V_{CC}$} -- (2,5);
+        \draw (0,5) to[R=$\RC$,*-] (0,3);
+        \node[circ] at (0,3){}; \node[right] at (0.1,3.1) {$v_o$};
+        \draw (0,3) -- (0,2) node[npn,anchor=collector](Q){};
+        \node[right] at (Q.east) {$Q_1$};
+        \draw (Q.base) -- ++(-1.4,0) node[circ]{} node[left]{$\vcm$};
+        \draw (Q.emitter) -- ++(0,-0.4) to[R=$2\REE$] ++(0,-1.6) node[ground]{};
+      \end{circuitikz}\par
+      \scriptsize\textcolor{uspmuted}{Fig.\ 3.2 --- Common-mode half circuit.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Common-mode rejection ratio (CMRR)}
+  \framesubtitle{One number summarising how well the stage discriminates difference from sameness.}
+  \begin{columns}[T]
+    \begin{column}{0.48\linewidth}
+      \begin{tightblock}{Definition}
+        \[ \boxed{\,\mathrm{CMRR}=\left|\frac{A_d}{A_{cm}}\right|\,}\qquad
+           \mathrm{CMRR_{dB}}=20\log_{10}\!\left|\tfrac{A_d}{A_{cm}}\right|\]
+      \end{tightblock}
+      For our pair,
+      \[ \mathrm{CMRR}\approx g_m\REE = \frac{I_C}{\vt}\,\REE.\]
+      \scriptsize\textcolor{uspmuted}{$\SI{100}{\decibel}$ at $I_C=\SI{100}{\micro\ampere}$ requires $\REE\!\approx\!\SI{26}{\mega\ohm}$ --- only feasible with a current source.}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{tightblock}{In practice}
+        \begin{tabular}{@{}lr@{}}
+          Resistor tail        & 40--60\,dB\\\midrule
+          Simple BJT mirror    & 70--90\,dB\\\midrule
+          Cascoded mirror      & 100--120\,dB\\\midrule
+          Best lab op-amps     & $>$130\,dB\\
+        \end{tabular}
+      \end{tightblock}
+      \begin{block}{\color{uspwarn}Mismatch caveat}
+        Even infinite $\REE$ cannot save you from \emph{device mismatch}: $\Delta\RC/\RC$ and $\Delta\beta/\beta$ couple common-mode into the differential output.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Practical considerations}
+% =====================================================================
+
+\sectiondivider{04}{Practical\\ considerations}{Topics}{%
+  \ditem{Active loads \& current mirrors}
+  \ditem{Input offset and mismatch}}
+
+\begin{frame}{Active load: the current-mirror trick}
+  \begin{columns}[T]
+    \begin{column}{0.46\linewidth}
+      \small Replacing the two passive $\RC$'s with a \textbf{PNP current mirror} achieves three things at once:
+      \begin{itemize}\small
+        \item Mirror enforces $i_{C3}=i_{C4}$ --- both halves of the differential signal are summed at the output.
+        \item Effective load is $r_o$ of the PNP, not $\RC$ --- gain jumps to $g_m(r_{o2}\!\parallel\!r_{o4})$, easily $\sim\!10^3$.
+        \item Single-ended output, with no loss of differential information.
+      \end{itemize}
+      \[ A_d = -g_m\,(r_{o2}\,\|\,r_{o4})\]
+      \scriptsize\textcolor{uspmuted}{This is the input stage of the 741, the LM301, and just about every textbook op-amp.}
+    \end{column}
+    \begin{column}{0.50\linewidth}
+      \centering
+      \begin{circuitikz}[american,scale=0.74,transform shape]
+        % VCC rail
+        \draw (-3,6) node[above]{$+V_{CC}$} -- (3,6);
+        % PNP Q3 (left, diode-connected) and Q4 (right)
+        \draw (-2,6) -- (-2,5) node[pnp,anchor=emitter](Q3){};
+        \draw ( 2,6) -- ( 2,5) node[pnp,anchor=emitter,xscale=-1](Q4){};
+        \node[left]  at (Q3.west){$Q_3$};
+        \node[right] at (Q4.east){$Q_4$};
+        % bases tied; Q3 collector to its base
+        \draw (Q3.base) -- (Q4.base);
+        \draw (Q3.collector) |- (Q3.base);
+        % NPN diff pair
+        \draw (Q3.collector) -- (-2,2) node[npn,anchor=collector](Q1){};
+        \draw (Q4.collector) -- ( 2,2) node[npn,anchor=collector,xscale=-1](Q2){};
+        \node[right] at (Q1.east){$Q_1$};
+        \node[left]  at (Q2.west){$Q_2$};
+        % output
+        \node[circ] at (Q4.collector){};
+        \draw (Q4.collector) -- ++(1.5,0) node[right]{\textcolor{uspnavy}{$v_o$}};
+        % bases
+        \draw (Q1.base) -- ++(-1.2,0) node[circ]{} node[left]{$v_1$};
+        \draw (Q2.base) -- ++( 1.2,0) node[circ]{} node[right]{$v_2$};
+        % emitters tied + tail
+        \draw (Q1.emitter) -- ++(0,-0.4) -| (0,-1);
+        \draw (Q2.emitter) -- ++(0,-0.4) -| (0,-1);
+        \node[circ] at (0,-1){};
+        \draw (0,-1) to[I,l_=$\IEE$] (0,-3) node[ground]{};
+      \end{circuitikz}\par
+      \scriptsize\textcolor{uspmuted}{Fig.\ 4.1 --- Diff pair with PNP current-mirror load.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Input offset voltage}
+  \framesubtitle{Even with $v_1=v_2$, real diff pairs do not balance perfectly.}
+  \begin{columns}[T]
+    \begin{column}{0.48\linewidth}
+      \begin{tightblock}{Definition}
+        $V_{OS}$ is the differential input you must apply to force $v_o=0$. It collects every source of static asymmetry into a single equivalent referred-to-input number.
+      \end{tightblock}
+      First-order contributions, treated as small fractional mismatches:
+      \[ V_{OS}\approx\vt\!\left(\frac{\Delta\RC}{\RC}+\frac{\Delta I_S}{I_S}\right).\]
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{tightblock}{Typical numbers}
+        \begin{tabular}{@{}lr@{}}
+          Discrete matched pair       & 1--5\,mV\\\midrule
+          BJT op-amp (LM741-class)    & $\approx$ 1--6\,mV\\\midrule
+          Precision bipolar (OP07)    & $<$ 75\,\textmu V\\\midrule
+          Auto-zero / chopper         & $<$ 5\,\textmu V\\
+        \end{tabular}
+      \end{tightblock}
+      \begin{tightblock}{Layout takeaway}
+        On chip, common-centroid layout, large emitter areas, and tight thermal coupling are how matching is bought. There is no equation that removes a bad floorplan.
+      \end{tightblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Summary \& references}
+% =====================================================================
+
+\sectiondivider{05}{Summary \&\\ references}{Wrap-up}{%
+  \ditem{Key results to remember}
+  \ditem{Suggested reading and exercises}}
+
+\begin{frame}{Key takeaways}
+  \begin{columns}[T]
+    \begin{column}{0.48\linewidth}
+      \begin{tightblock}{Large signal}
+        Tail current splits as a logistic in $\vd/\vt$. Linear range $|\vd|<\vt$; switched fully by $\pm 4\vt$.
+        \[ i_{C1}-i_{C2}=\alpha\IEE\,\tanh\!\tfrac{\vd}{2\vt}\]
+      \end{tightblock}
+      \begin{tightblock}{Small signal --- differential}
+        Half-circuit: a CE stage with $v_E$ as virtual ground.
+        \[ A_d=-g_m\RC,\qquad R_{id}=2r_\pi\]
+      \end{tightblock}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{tightblock}{Small signal --- common}
+        Tail $\REE$ degenerates each half by $2\REE$.
+        \[ A_{cm}\approx -\RC/(2\REE)\]
+        \[ \mathrm{CMRR}\approx g_m\REE\]
+      \end{tightblock}
+      \begin{tightblock}{Practice}
+        Use a current-source tail and an active (mirror) load. Mind mismatch --- it bounds offset and the achievable CMRR.
+      \end{tightblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{References \& further reading}
+  \begin{columns}[T]
+    \begin{column}{0.55\linewidth}
+      \footnotesize\textcolor{uspmuted}{\textsc{Suggested reading}}
+      \begin{itemize}\small
+        \item Sedra \& Smith, \emph{Microelectronic Circuits}, 8th ed.\ --- Ch.\ 8.
+        \item Gray, Hurst, Lewis \& Meyer, \emph{Analysis and Design of Analog Integrated Circuits}, 5th ed.\ --- Ch.\ 3.
+        \item Razavi, \emph{Fundamentals of Microelectronics}, 2nd ed.\ --- Ch.\ 10.
+        \item Razavi, \emph{Design of Analog CMOS ICs}, 2nd ed.\ --- Ch.\ 4.
+      \end{itemize}
+      \vspace{0.4em}
+      \footnotesize\textcolor{uspmuted}{\textsc{Recommended exercises}}
+      \begin{itemize}\small
+        \item Sedra \& Smith --- 8.1 to 8.5, 8.20, 8.31.
+        \item Course problem set \#4 (Moodle).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\linewidth}
+      \footnotesize\textcolor{uspmuted}{\textsc{Next lecture}}\par\vspace{0.4em}
+      {\Large\bfseries Multi-stage amplifiers and the\\ two-stage op-amp.}\par\vspace{1.2em}
+      {\color{usprule}\rule{\linewidth}{0.4pt}}\par\vspace{1em}
+      \footnotesize\textcolor{uspnavy}{\textsc{Questions?}}\par\vspace{0.3em}
+      \footnotesize\textcolor{uspmuted}{alvaro.volpato@usp.br\\ Office: room 2-218}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}
